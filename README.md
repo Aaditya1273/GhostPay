@@ -4,21 +4,30 @@
 
 # GhostPay — The Invisible Agent Bank
 
-**Every user gets an autonomous AI agent with its own Sui wallet.**  
+**Every user gets an autonomous AI agent with its own Sui wallet.**
 Private by default. Gasless for users. Compliant by design.
 
-[![Built on Sui](https://img.shields.io/badge/Built%20on-Sui%20Testnet-6fbcf0?style=flat-square)](https://sui.io)
-[![Powered by Walrus](https://img.shields.io/badge/Storage-Walrus-9b59b6?style=flat-square)](https://walrus.xyz)
-[![DeepBook V3](https://img.shields.io/badge/DEX-DeepBook%20V3-00c896?style=flat-square)](https://deepbook.xyz)
-[![SEAL Encryption](https://img.shields.io/badge/Privacy-SEAL-ff6b6b?style=flat-square)](https://seal.mystenlabs.com)
-[![Sui Overflow 2026](https://img.shields.io/badge/Sui%20Overflow-2026-blue?style=flat-square)](https://suioverflow.com)
-[![University Team](https://img.shields.io/badge/Team-University-green?style=flat-square)](#team)
+[![Live App](https://img.shields.io/badge/Live%20App-ghost--pay--deepsurge.vercel.app-000000?logo=vercel&logoColor=white&style=for-the-badge)](https://ghost-pay-deepsurge.vercel.app/)
+[![Demo Video](https://img.shields.io/badge/Demo-Watch%20on%20Drive-red?logo=googledrive&logoColor=white&style=for-the-badge)](https://drive.google.com/file/d/19kCHckfWONgjLmJG0cKhpfkLqHRX21ic/view)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-Aaditya1273%2FGhostPay-181717?logo=github&style=for-the-badge)](https://github.com/Aaditya1273/GhostPay)
+[![Follow on X](https://img.shields.io/badge/Follow-@the__ghost__pay-000000?logo=x&logoColor=white&style=for-the-badge)](https://x.com/the_ghost_pay)
+[![Built on Sui](https://img.shields.io/badge/Built%20on-Sui%20Testnet-6fbcf0?style=for-the-badge)](https://sui.io)
+[![Powered by Walrus](https://img.shields.io/badge/Storage-Walrus-9b59b6?style=for-the-badge)](https://walrus.xyz)
+[![DeepBook V3](https://img.shields.io/badge/DEX-DeepBook%20V3-00c896?style=for-the-badge)](https://deepbook.xyz)
+[![SEAL Encryption](https://img.shields.io/badge/Privacy-SEAL-ff6b6b?style=for-the-badge)](https://seal.mystenlabs.com)
+[![Sui Overflow 2026](https://img.shields.io/badge/Sui%20Overflow-2026-blue?style=for-the-badge)](https://suioverflow.com)
+[![University Team](https://img.shields.io/badge/Team-University-green?style=for-the-badge)](#team)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](./LICENSE)
 
 > **Sui Overflow 2026** · Walrus Track (Primary) · DeepBook Track · Agentic Web Track · University Award
 
-**Live Demo:** [ghostpay.app](https://ghostpay.app) &nbsp;|&nbsp; **Network:** Sui Testnet &nbsp;|&nbsp; **Explorer:** [SuiVision](https://testnet.suivision.xyz)
+**[🚀 Live Demo](https://ghost-pay-deepsurge.vercel.app/) · [🎥 Video Walkthrough](https://drive.google.com/file/d/19kCHckfWONgjLmJG0cKhpfkLqHRX21ic/view) · [📦 GitHub](https://github.com/Aaditya1273/GhostPay) · [🐦 Follow on X](https://x.com/the_ghost_pay) · [🔧 Quick Start](#getting-started)**
+
+**Network:** Sui Testnet &nbsp;|&nbsp; **Explorer:** [SuiVision](https://testnet.suivision.xyz)
 
 </div>
+
+
 
 ---
 
