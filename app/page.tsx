@@ -11,7 +11,6 @@ import Section2Features from '@/components/landing/sections/Section2Features';
 import Section3Agent from '@/components/landing/sections/Section3Agent';
 import Section4Vault from '@/components/landing/sections/Section4Vault';
 import Section5Network from '@/components/landing/sections/Section5Network';
-import Section7Pricing from '@/components/landing/sections/Section7Pricing';
 import Section8Footer from '@/components/landing/sections/Section8Footer';
 
 if (typeof window !== "undefined") {
@@ -105,7 +104,6 @@ export default function Home() {
         <Section3Agent />
         <Section4Vault />
         <Section5Network />
-        <Section7Pricing />
         <Section8Footer />
       </main>
     </div>

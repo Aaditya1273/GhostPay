@@ -35,6 +35,10 @@ export default function Navigation() {
 
   const scrollToSection = (id: string) => {
     setMenuOpen(false);
+    if (window.location.pathname !== '/') {
+      window.location.href = `/#${id}`;
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -63,7 +67,7 @@ export default function Navigation() {
             <button onClick={() => scrollToSection('vault')} className="text-sm text-[#A7B0C8] hover:text-[#F4F6FF] transition-colors duration-300">
               Security
             </button>
-            <button onClick={() => scrollToSection('pricing')} className="text-sm text-[#A7B0C8] hover:text-[#F4F6FF] transition-colors duration-300">
+            <button onClick={() => router.push('/pricing')} className="text-sm text-[#A7B0C8] hover:text-[#F4F6FF] transition-colors duration-300">
               Pricing
             </button>
             <a
@@ -105,7 +109,7 @@ export default function Navigation() {
           {[
             { label: 'Product', action: () => scrollToSection('features') },
             { label: 'Security', action: () => scrollToSection('vault') },
-            { label: 'Pricing', action: () => scrollToSection('pricing') },
+            { label: 'Pricing', action: () => { setMenuOpen(false); router.push('/pricing'); } },
             { label: 'Docs', action: () => { setMenuOpen(false); window.open('https://github.com/Aaditya1273/GhostPay', '_blank'); } },
           ].map((item) => (
             <button
