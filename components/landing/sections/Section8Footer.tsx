@@ -186,7 +186,7 @@ export default function Section8Footer() {
             <div className="footer-col flex flex-col gap-5">
               <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">Socials</h4>
               <ul className="flex flex-col gap-4">
-                <li><a href="https://x.com" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Twitter (X)</a></li>
+                <li><a href="https://x.com/the_ghost_pay" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Twitter (X)</a></li>
                 <li><a href="https://github.com/Aaditya1273/GhostPay" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">GitHub</a></li>
                 <li><a href="https://discord.com" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Discord</a></li>
               </ul>
@@ -204,7 +204,7 @@ export default function Section8Footer() {
 
         {/* Gigantic Watermark Text (Bottom) */}
         <div className="w-full flex justify-center items-end mt-4 relative z-0 pointer-events-none select-none overflow-hidden">
-          <span 
+          <span
             className="font-heading font-black leading-none text-[transparent] bg-clip-text bg-gradient-to-b from-[#F4F6FF]/10 to-[#F4F6FF]/0"
             style={{ fontSize: 'clamp(100px, 22vw, 400px)', letterSpacing: '-0.04em', transform: 'translateY(15%)' }}
           >
