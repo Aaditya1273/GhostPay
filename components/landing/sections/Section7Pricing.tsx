@@ -1,3 +1,5 @@
+"use client";
+
 import { useRef, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -184,7 +186,7 @@ export default function Section7Pricing() {
                 {/* CTA */}
                 <button
                   onClick={() => handleCta(plan.action)}
-                  className={`w-full py-3 rounded-full font-heading font-semibold text-sm transition-all duration-300 ${
+                  className={`w-full py-3 rounded-full font-heading font-semibold text-sm transition-all duration-300 relative z-20 ${
                     plan.highlighted
                       ? 'bg-[#B347FF] text-[#0B0C10] hover:scale-105 hover:shadow-[0_0_30px_rgba(179,71,255,0.4)]'
                       : 'bg-[rgba(255,255,255,0.05)] text-[#F4F6FF] hover:bg-[rgba(179,71,255,0.2)] hover:text-[#B347FF]'
