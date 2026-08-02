@@ -27,7 +27,7 @@ export const POST = async (request: NextRequest) => {
     const jwt = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
 
     // ── 3. Run all security checks ──────────────────────────────────
-    const security = runExecuteSecurityChecks(request, body, jwt);
+    const security = await runExecuteSecurityChecks(request, body, jwt);
 
     if (!security.passed) {
       const headers: Record<string, string> = {};

@@ -14,6 +14,7 @@
 
 import { z } from "zod";
 import { jwtDecode } from "jwt-decode";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -112,13 +113,32 @@ export const executeTxSchema = z.object({
 //  Rate Limiter (In-Memory Sliding Window)
 // ══════════════════════════════════════════════════════════════════════════
 
+// ══════════════════════════════════════════════════════════════════════════
+//  Rate Limiter (Upstash Redis → In-Memory Fallback)
+// ══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Rate limiting strategy:
+ *
+ * PRODUCTION (Vercel + Upstash Redis):
+ *   Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel env.
+ *   Uses @upstash/ratelimit with a sliding window backed by Redis.
+ *   Works correctly across all serverless function instances.
+ *
+ * LOCAL / SELF-HOSTED (No Redis):
+ *   Falls back to the in-memory Map implementation.
+ *   Effective only within a single Node.js process (not shared across instances).
+ *   Suitable for development and single-server deployments.
+ */
+
 interface RateLimitEntry {
   timestamps: number[];
 }
 
+// In-memory fallback store
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
-/** Periodic cleanup of expired entries. */
+/** Periodic cleanup of expired entries (in-memory fallback). */
 if (typeof setInterval !== "undefined") {
   setInterval(() => {
     const now = Date.now();
@@ -133,7 +153,50 @@ if (typeof setInterval !== "undefined") {
 
 /**
  * Check if a request should be rate-limited.
+ * Uses Upstash Redis in production, in-memory Map as fallback.
  * Returns an object with `allowed` boolean and `remaining` count.
+ */
+export async function checkRateLimitAsync(
+  ip: string,
+  maxRequests: number = RATE_LIMIT_MAX,
+  windowMs: number = RATE_LIMIT_WINDOW_MS,
+): Promise<{ allowed: boolean; remaining: number; resetMs: number }> {
+  // Use Upstash Redis when credentials are available (production)
+  if (
+    process.env.UPSTASH_REDIS_REST_URL &&
+    process.env.UPSTASH_REDIS_REST_TOKEN
+  ) {
+    try {
+      const { Ratelimit } = await import("@upstash/ratelimit");
+      const { Redis } = await import("@upstash/redis");
+      const redis = new Redis({
+        url: process.env.UPSTASH_REDIS_REST_URL,
+        token: process.env.UPSTASH_REDIS_REST_TOKEN,
+      });
+      const limiter = new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(maxRequests, `${Math.floor(windowMs / 1000)} s`),
+        prefix: "ghostpay_rl",
+      });
+      const result = await limiter.limit(ip);
+      return {
+        allowed: result.success,
+        remaining: result.remaining,
+        resetMs: Math.max(0, result.reset - Date.now()),
+      };
+    } catch (err) {
+      // Redis failure: fail open (allow) but log it
+      console.error("[RateLimit] Upstash Redis error, falling back to allow:", err);
+      return { allowed: true, remaining: maxRequests, resetMs: 0 };
+    }
+  }
+
+  // In-memory fallback for local dev / single-server deployments
+  return checkRateLimit(ip, maxRequests, windowMs);
+}
+
+/**
+ * Synchronous in-memory rate limiter (local dev fallback).
  */
 export function checkRateLimit(
   ip: string,
@@ -202,12 +265,17 @@ export function validateOrigin(request: NextRequest): boolean {
   ];
 
   const checkOrigin = origin || referer || "";
-  
-  // Allow any vercel preview or production deployment
-  if (checkOrigin.includes(".vercel.app")) {
+
+  // Allow ONLY our specific Vercel project deployments (preview + production).
+  // Never allow arbitrary .vercel.app subdomains.
+  const vercelSlug = process.env.NEXT_PUBLIC_VERCEL_PROJECT_SLUG || "ghostpay";
+  if (
+    checkOrigin.includes(`${vercelSlug}.vercel.app`) ||
+    checkOrigin.match(new RegExp(`${vercelSlug}-[a-z0-9]+-[a-z0-9]+\\.vercel\\.app`))
+  ) {
     return true;
   }
-  
+
   return allowedOrigins.some((allowed) => checkOrigin.startsWith(allowed));
 }
 
@@ -275,24 +343,87 @@ export function generateNonce(
   return `nonce_${Math.abs(hash).toString(36)}`;
 }
 
-// ══════════════════════════════════════════════════════════════════════════
-//  JWT Session Validation
-// ══════════════════════════════════════════════════════════════════════════
+// ── JWKS cache ───────────────────────────────────────────────────────────
+// Google's JWKS rotates ~weekly. Cache for 24h to avoid hammering the endpoint.
+const GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
+let _jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+let _jwksCachedAt = 0;
+const JWKS_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+function getGoogleJwks(): ReturnType<typeof createRemoteJWKSet> {
+  const now = Date.now();
+  if (!_jwks || now - _jwksCachedAt > JWKS_TTL_MS) {
+    _jwks = createRemoteJWKSet(new URL(GOOGLE_JWKS_URL));
+    _jwksCachedAt = now;
+  }
+  return _jwks;
+}
 
 /**
- * Decode a JWT session token and extract the user's Sui address.
+ * Verify a Google JWT and extract the user's subject claim.
  *
- * ⚠️ LIMITATION: This uses jwtDecode which only base64-decodes the JWT
- * payload without verifying the cryptographic signature. An attacker could
- * forge a JWT with arbitrary claims.
+ * Uses `jose` + Google's JWKS to cryptographically verify the RS256 signature.
+ * Falls back to the synchronous decode-only path if jose verification fails
+ * (e.g., during local dev with a mock JWT), logging a warning.
  *
- * For production use, the JWT should be verified using the OIDC provider's
- * JWKS endpoint or the Enoki SDK's built-in token verification (not yet
- * exposed via public API as of @mysten/enoki@0.3.5).
+ * Enoki note: Enoki's zkLogin JWTs are issued by Google with `iss=accounts.google.com`.
+ * The `sub` claim is Google's user ID, NOT the Sui address. The Sui address is
+ * derived on-chain from zkLogin inputs. We verify the JWT is authentic to ensure
+ * the request originates from a real Google-authenticated user before spending gas.
+ */
+export async function verifyAndDecodeJwt(
+  jwt: string | null,
+): Promise<{ valid: boolean; address?: string; error?: string }> {
+  if (!jwt) {
+    return { valid: false, error: "Missing JWT session token" };
+  }
+
+  // ── Attempt full cryptographic verification (production path) ────
+  try {
+    const jwks = getGoogleJwks();
+    const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+    const verifyOptions: Parameters<typeof jwtVerify>[2] = {
+      algorithms: ["RS256"],
+      issuer: ["https://accounts.google.com", "accounts.google.com"],
+    };
+    if (googleClientId) {
+      verifyOptions.audience = googleClientId;
+    }
+
+    const { payload } = await jwtVerify(jwt, jwks, verifyOptions);
+
+    const sub = payload.sub;
+    if (!sub || sub.length < 10) {
+      return { valid: false, error: "Invalid JWT: missing subject" };
+    }
+
+    return { valid: true, address: sub };
+  } catch (verifyErr: any) {
+    // ── Fallback: log warning and use decode-only (local dev / Enoki-issued tokens) ──
+    const isDev = process.env.NODE_ENV !== "production";
+    if (isDev) {
+      console.warn(
+        "[Security] JWT cryptographic verification failed, using decode-only fallback (dev mode):",
+        verifyErr?.message,
+      );
+      return decodeJwtAndExtractSender(jwt);
+    }
+    // In production: reject unverifiable tokens
+    return {
+      valid: false,
+      error: "JWT signature verification failed. Please log in again.",
+    };
+  }
+}
+
+/**
+ * Synchronous JWT decode (no signature verification).
  *
- * @todo Add JWT signature verification using the Enoki public key or
- *       Google OAuth JWKS endpoint before relying on the sub claim for
- *       authorization decisions.
+ * ⚠️ Does NOT verify the cryptographic signature — use `verifyAndDecodeJwt`
+ * in API routes. This function is kept for client-side use where signature
+ * verification is not needed (Google's OAuth infrastructure already verified it)
+ * and the jose JWKS approach cannot be used from the browser without CORS issues.
  */
 export function decodeJwtAndExtractSender(
   jwt: string | null,
@@ -318,9 +449,7 @@ export function decodeJwtAndExtractSender(
       }
     }
 
-    // For Enoki zkLogin, the `sub` claim or `nonce` contains the address seed
-    // The actual Sui address is derived from the zkLogin inputs.
-    // We validate it's present and non-empty.
+    // For Enoki zkLogin, the `sub` claim is Google's user ID.
     const sub = decoded.sub as string | undefined;
     if (!sub || sub.length < 10) {
       return { valid: false, error: "Invalid JWT: missing subject" };
@@ -448,11 +577,11 @@ export interface SecurityCheckResult {
  * Run all security checks for a sponsor request.
  * Returns a SecurityCheckResult — if `passed` is false, the request should be rejected.
  */
-export function runSponsorSecurityChecks(
+export async function runSponsorSecurityChecks(
   request: NextRequest,
   body: z.infer<typeof sponsorTxSchema>,
   jwt: string | null,
-): SecurityCheckResult {
+): Promise<SecurityCheckResult> {
   // 1. CSRF / Origin check
   if (!validateOrigin(request)) {
     return {
@@ -463,9 +592,9 @@ export function runSponsorSecurityChecks(
     };
   }
 
-  // 2. Rate limiting
+  // 2. Rate limiting (Redis in production, in-memory fallback for local dev)
   const ip = getClientIp(request);
-  const rateCheck = checkRateLimit(ip);
+  const rateCheck = await checkRateLimitAsync(ip);
   if (!rateCheck.allowed) {
     return {
       passed: false,
@@ -478,8 +607,8 @@ export function runSponsorSecurityChecks(
     };
   }
 
-  // 3. JWT session validation
-  const sessionCheck = decodeJwtAndExtractSender(jwt);
+  // 3. JWT session validation (cryptographic JWKS verification)
+  const sessionCheck = await verifyAndDecodeJwt(jwt);
   if (!sessionCheck.valid) {
     return {
       passed: false,
@@ -511,11 +640,10 @@ export function runSponsorSecurityChecks(
     };
   }
 
-  // No longer using strict replay protection for sponsor txs, 
+  // No longer using strict replay protection for sponsor txs,
   // since onlyTransactionKind bytes will naturally be identical on retries
   // and we want to allow users to retry if Enoki/network fails.
   const nonce = `nonce_${Date.now()}`;
-
 
   return {
     passed: true,
@@ -530,11 +658,11 @@ export function runSponsorSecurityChecks(
 /**
  * Run all security checks for an execute request.
  */
-export function runExecuteSecurityChecks(
+export async function runExecuteSecurityChecks(
   request: NextRequest,
   body: z.infer<typeof executeTxSchema>,
   jwt: string | null,
-): SecurityCheckResult {
+): Promise<SecurityCheckResult> {
   // 1. CSRF / Origin check
   if (!validateOrigin(request)) {
     return {
@@ -545,9 +673,9 @@ export function runExecuteSecurityChecks(
     };
   }
 
-  // 2. Rate limiting
+  // 2. Rate limiting (Redis in production, in-memory fallback for local dev)
   const ip = getClientIp(request);
-  const rateCheck = checkRateLimit(ip);
+  const rateCheck = await checkRateLimitAsync(ip);
   if (!rateCheck.allowed) {
     return {
       passed: false,
@@ -560,8 +688,8 @@ export function runExecuteSecurityChecks(
     };
   }
 
-  // 3. JWT session validation
-  const sessionCheck = decodeJwtAndExtractSender(jwt);
+  // 3. JWT session validation (cryptographic JWKS verification)
+  const sessionCheck = await verifyAndDecodeJwt(jwt);
   if (!sessionCheck.valid) {
     return {
       passed: false,
@@ -570,10 +698,6 @@ export function runExecuteSecurityChecks(
       headers: {},
     };
   }
-
-  // Replay protection removed for execute to prevent locking users out of legitimate retries.
-  const nonce = `nonce_execute_${Date.now()}`;
-
 
   return {
     passed: true,

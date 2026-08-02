@@ -100,8 +100,10 @@ export default function CustomWalletProvider({children}: {children: React.ReactN
       isUsingEnoki: !!enokiAddress,
       address: enokiAddress || currentAccount?.address,
       logout: () => {
-        if (isUsingEnoki) {
-          enokiFlow.logout();     
+        // Derive fresh from enokiAddress at call time to avoid stale closure.
+        const currentlyUsingEnoki = !!enokiAddress;
+        if (currentlyUsingEnoki) {
+          enokiFlow.logout();
         } else {
           disconnect();
         }
@@ -241,7 +243,10 @@ export default function CustomWalletProvider({children}: {children: React.ReactN
           });
         digest = executeResponse.data.digest;
         console.log("[GhostPay] Execute returned digest:", digest);
-        console.log(`[GhostPay] Verify on explorer: https://testnet.suivision.xyz/txblock/${digest}`);
+        const explorerBase = clientConfig.SUI_NETWORK_NAME === "mainnet"
+          ? "https://suivision.xyz"
+          : "https://testnet.suivision.xyz";
+        console.log(`[GhostPay] Verify on explorer: ${explorerBase}/txblock/${digest}`);
       } else {
         // Sponsorship can happen in the front-end
         const response = await enokiFlow.sponsorAndExecuteTransaction({
@@ -262,7 +267,7 @@ export default function CustomWalletProvider({children}: {children: React.ReactN
           if (check?.digest) {
             confirmed = true;
             console.log("[GhostPay] Transaction confirmed on chain! Digest:", digest);
-            console.log(`[GhostPay] Explorer: https://testnet.suivision.xyz/txblock/${digest}`);
+            console.log(`[GhostPay] Explorer: ${clientConfig.SUI_NETWORK_NAME === "mainnet" ? "https://suivision.xyz" : "https://testnet.suivision.xyz"}/txblock/${digest}`);
             break;
           }
         } catch (_) {

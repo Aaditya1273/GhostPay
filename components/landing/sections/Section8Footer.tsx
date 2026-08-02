@@ -134,7 +134,10 @@ export default function Section8Footer() {
           </p>
 
           {/* CTA Button */}
-          <button className="px-10 py-5 rounded-full bg-[#B347FF] text-[#0B0C10] font-heading font-bold text-lg hover:scale-105 hover:shadow-[0_0_50px_rgba(179,71,255,0.6)] transition-all duration-300">
+          <button
+            onClick={() => window.location.href = 'mailto:waitlist@ghostpay.app?subject=GhostPay%20Waitlist'}
+            className="px-10 py-5 rounded-full bg-[#B347FF] text-[#0B0C10] font-heading font-bold text-lg hover:scale-105 hover:shadow-[0_0_50px_rgba(179,71,255,0.6)] transition-all duration-300"
+          >
             Join the Waitlist
           </button>
         </div>
@@ -148,7 +151,7 @@ export default function Section8Footer() {
         <div className="max-w-[1400px] mx-auto w-full flex flex-col md:flex-row justify-between gap-12 relative z-10 pb-8">
           {/* Brand & Copyright (Left) */}
           <div className="footer-col flex flex-col justify-start max-w-[300px]">
-            <a href="#" className="font-heading text-xl font-bold text-[#F4F6FF] mb-6 flex items-center gap-2">
+            <a href="/" className="font-heading text-xl font-bold text-[#F4F6FF] mb-6 flex items-center gap-2">
               <span className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-black text-lg">
                 G
               </span>
@@ -162,41 +165,38 @@ export default function Section8Footer() {
           {/* 4 Link Columns (Right) */}
           <div className="flex flex-wrap md:flex-nowrap gap-12 md:gap-24 lg:gap-32">
             <div className="footer-col flex flex-col gap-5">
-              <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">Pages</h4>
+              <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">Product</h4>
               <ul className="flex flex-col gap-4">
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">All Products</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Studio</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Clients</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Pricing</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Blog</a></li>
+                <li><button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="text-sm text-[#A7B0C8] hover:text-white transition-colors text-left">Features</button></li>
+                <li><button onClick={() => document.getElementById('vault')?.scrollIntoView({ behavior: 'smooth' })} className="text-sm text-[#A7B0C8] hover:text-white transition-colors text-left">Security</button></li>
+                <li><button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })} className="text-sm text-[#A7B0C8] hover:text-white transition-colors text-left">Pricing</button></li>
+              </ul>
+            </div>
+
+            <div className="footer-col flex flex-col gap-5">
+              <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">App</h4>
+              <ul className="flex flex-col gap-4">
+                <li><a href="/dashboard" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Dashboard</a></li>
+                <li><a href="/payments" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Payments</a></li>
+                <li><a href="/vault" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Vault</a></li>
+                <li><a href="/swap" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Swap</a></li>
               </ul>
             </div>
 
             <div className="footer-col flex flex-col gap-5">
               <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">Socials</h4>
               <ul className="flex flex-col gap-4">
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Facebook</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Instagram</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Twitter</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">LinkedIn</a></li>
+                <li><a href="https://x.com" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Twitter (X)</a></li>
+                <li><a href="https://github.com/Aaditya1273/GhostPay" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">GitHub</a></li>
+                <li><a href="https://discord.com" target="_blank" rel="noopener noreferrer" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Discord</a></li>
               </ul>
             </div>
 
             <div className="footer-col flex flex-col gap-5">
               <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">Legal</h4>
               <ul className="flex flex-col gap-4">
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Privacy Policy</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Terms of Service</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Cookie Policy</a></li>
-              </ul>
-            </div>
-
-            <div className="footer-col flex flex-col gap-5">
-              <h4 className="font-heading text-sm font-bold text-[#F4F6FF]">Register</h4>
-              <ul className="flex flex-col gap-4">
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Sign Up</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Login</a></li>
-                <li><a href="#" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Forgot Password</a></li>
+                <li><a href="/compliance" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Privacy Policy</a></li>
+                <li><a href="/compliance" className="text-sm text-[#A7B0C8] hover:text-white transition-colors">Terms of Service</a></li>
               </ul>
             </div>
           </div>

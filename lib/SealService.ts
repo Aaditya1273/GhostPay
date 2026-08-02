@@ -306,11 +306,14 @@ export async function fetchSealKeys(
 
 function createSealClient(config: SealServiceConfig): SealClient {
   const compatSuiClient = getCompatSuiClient(config.suiClient);
+  const isMainnet = process.env.NEXT_PUBLIC_SUI_NETWORK_NAME === "mainnet";
 
   const options: SealClientOptions = {
     suiClient: compatSuiClient as any,
     serverConfigs: config.keyServers ?? TESTNET_KEY_SERVERS,
-    verifyKeyServers: false, // testnet servers don't pass strict verification
+    // Verify key server authenticity on mainnet; relax for testnet servers
+    // which don't pass strict certificate verification.
+    verifyKeyServers: isMainnet,
   };
 
   return new SealClient(options);

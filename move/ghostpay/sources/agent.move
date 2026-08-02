@@ -12,6 +12,8 @@ module ghostpay::agent {
     // === Errors ===
     const ENotOwner: u64 = 1;
     const ENotAuthorized: u64 = 4;
+    const ENotAdmin: u64 = 5;
+    const EProtocolPaused: u64 = 6;
 
     // === Structs ===
 
@@ -84,6 +86,7 @@ module ghostpay::agent {
     }
 
     /// Create a new agent for the caller. Each address can own multiple agents.
+    /// Reverts if the protocol is paused (emergency circuit breaker).
     public fun create_agent(
         display_name: String,
         email_hash: String,
@@ -91,6 +94,7 @@ module ghostpay::agent {
         clock: &Clock,
         ctx: &mut TxContext,
     ): Agent {
+        assert!(!state.paused, EProtocolPaused);
         let owner = ctx.sender();
         let now = clock::timestamp_ms(clock);
         let agent = Agent {
@@ -159,6 +163,34 @@ module ghostpay::agent {
             granted_to: grantee,
             expires_at: now + duration_ms,
         }
+    }
+
+    // === Admin Functions ===
+
+    /// Pause the GhostPay protocol. Only the admin can call this.
+    /// Use as an emergency circuit breaker if a vulnerability is found.
+    public fun pause(state: &mut GhostPayState, ctx: &TxContext) {
+        assert!(ctx.sender() == state.admin, ENotAdmin);
+        state.paused = true;
+    }
+
+    /// Resume the GhostPay protocol after a pause. Only the admin can call this.
+    public fun unpause(state: &mut GhostPayState, ctx: &TxContext) {
+        assert!(ctx.sender() == state.admin, ENotAdmin);
+        state.paused = false;
+    }
+
+    /// Transfer admin rights to a new address. Two-step handoff should be done
+    /// off-chain (new admin calls a confirm function) for safety, but this
+    /// single-step version is sufficient for initial launch.
+    public fun transfer_admin(state: &mut GhostPayState, new_admin: address, ctx: &TxContext) {
+        assert!(ctx.sender() == state.admin, ENotAdmin);
+        state.admin = new_admin;
+    }
+
+    /// Read the current paused state (useful for UI to show maintenance banner).
+    public fun is_paused(state: &GhostPayState): bool {
+        state.paused
     }
 
     // === View Functions ===

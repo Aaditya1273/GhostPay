@@ -10,10 +10,20 @@ module ghostpay::payment {
     use sui::event;
     use ghostpay::agent::{Self, Agent, AgentCap};
 
+    // === Constants ===
+
+    /// Valid payment status strings. Any other value will abort the transaction.
+    const STATUS_PENDING: vector<u8> = b"pending";
+    const STATUS_COMPLETED: vector<u8> = b"completed";
+    const STATUS_FAILED: vector<u8> = b"failed";
+    const STATUS_REFUNDED: vector<u8> = b"refunded";
+    const STATUS_CONVERTED: vector<u8> = b"converted";
+
     // === Errors ===
     const EAgentInactive: u64 = 1;
     const EZeroAmount: u64 = 2;
     const ENotAuthorized: u64 = 3;
+    const EInvalidStatus: u64 = 4;
 
     // === Structs ===
 
@@ -146,6 +156,7 @@ module ghostpay::payment {
     }
 
     /// Update the status of a payment (e.g., refunded, failed).
+    /// Only accepts known valid status strings to prevent audit trail corruption.
     public fun update_payment_status(
         receipt: &mut PaymentReceipt,
         new_status: String,
@@ -153,6 +164,16 @@ module ghostpay::payment {
         _ctx: &TxContext,
     ) {
         assert!(agent::owner(agent) == _ctx.sender(), ENotAuthorized);
+
+        // Validate new_status is one of the allowed values
+        let s = string::bytes(&new_status);
+        let valid = s == &STATUS_PENDING
+            || s == &STATUS_COMPLETED
+            || s == &STATUS_FAILED
+            || s == &STATUS_REFUNDED
+            || s == &STATUS_CONVERTED;
+        assert!(valid, EInvalidStatus);
+
         receipt.status = new_status;
 
         event::emit(PaymentStatusChangedEvent {

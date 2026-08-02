@@ -27,7 +27,7 @@
 
 import { Transaction } from "@mysten/sui/transactions";
 import type { SuiClient } from "@mysten/sui/client";
-import { CLOCK_ID, DEEPBOOK_PACKAGE_ID, SUI_COIN, DBUSDC_COIN, DEEP_COIN } from "@/lib/constants";
+import { CLOCK_ID, DEEPBOOK_PACKAGE_ID, SUI_COIN, DBUSDC_COIN, DEEP_COIN, POOL_SUI_USDC, POOL_DEEP_SUI, POOL_DEEP_USDC } from "@/lib/constants";
 
 // ── Types ────────────────────────────────────────────────────────────────
 
@@ -64,7 +64,7 @@ export const POOLS: Record<string, PoolOption> = {
   SUI_DBUSDC: {
     key: "SUI_DBUSDC",
     label: "SUI / USDC",
-    poolId: "0x1c19362ca52b8ffd7a33cee805a67d40f31e6ba303753fd3a4cfdfacea7163a5",
+    poolId: POOL_SUI_USDC,
     baseCoinKey: "SUI",
     quoteCoinKey: "DBUSDC",
     baseType: SUI_COIN,
@@ -80,7 +80,7 @@ export const POOLS: Record<string, PoolOption> = {
   DEEP_SUI: {
     key: "DEEP_SUI",
     label: "DEEP / SUI",
-    poolId: "0x48c95963e9eac37a316b7ae04a0deb761bcdcc2b67912374d6036e7f0e9bae9f",
+    poolId: POOL_DEEP_SUI,
     baseCoinKey: "DEEP",
     quoteCoinKey: "SUI",
     baseType: DEEP_COIN,
@@ -96,7 +96,7 @@ export const POOLS: Record<string, PoolOption> = {
   DEEP_DBUSDC: {
     key: "DEEP_DBUSDC",
     label: "DEEP / USDC",
-    poolId: "0xe86b991f8632217505fd859445f9803967ac84a9d4a1219065bf191fcb74b622",
+    poolId: POOL_DEEP_USDC,
     baseCoinKey: "DEEP",
     quoteCoinKey: "DBUSDC",
     baseType: DEEP_COIN,

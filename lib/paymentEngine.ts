@@ -316,7 +316,7 @@ export function createPaymentIntent(params: {
   }
 
   return {
-    id: `intent_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: `intent_${Date.now()}_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`,
     agentId: params.agentId,
     recipient: params.recipient,
     amount: params.amount,

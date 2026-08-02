@@ -2,7 +2,7 @@ import { useRef, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check, Sparkles } from 'lucide-react';
-
+import { useRouter } from 'next/navigation';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +15,7 @@ const plans = [
     features: ['5 sends per month', 'Basic scheduling', 'Standard support', 'Web access'],
     cta: 'Start Free',
     highlighted: false,
+    action: 'dashboard',
   },
   {
     name: 'Poltergeist',
@@ -22,8 +23,9 @@ const plans = [
     price: '$12',
     period: '/mo',
     features: ['Unlimited sends', 'Smart scheduling', 'Priority support', 'API access', 'Multi-chain'],
-    cta: 'Go Pro',
+    cta: 'Join Waitlist',
     highlighted: true,
+    action: 'waitlist',
   },
   {
     name: 'Haunt',
@@ -33,10 +35,12 @@ const plans = [
     features: ['Multi-agent', 'Shared vaults', 'SSO & SAML', 'Dedicated support', 'Custom integrations'],
     cta: 'Contact Sales',
     highlighted: false,
+    action: 'sales',
   },
 ];
 
 export default function Section7Pricing() {
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
@@ -88,6 +92,22 @@ export default function Section7Pricing() {
 
     return () => ctx.revert();
   }, []);
+
+  const handleCta = (action: string) => {
+    if (action === 'dashboard') {
+      router.push('/dashboard');
+    } else if (action === 'waitlist') {
+      // Scroll to footer waitlist CTA
+      const el = document.getElementById('waitlist');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      else {
+        const footer = document.getElementById('footer');
+        if (footer) footer.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else if (action === 'sales') {
+      window.location.href = 'mailto:hello@ghostpay.app?subject=GhostPay%20Enterprise%20Inquiry';
+    }
+  };
 
   return (
     <section
@@ -163,6 +183,7 @@ export default function Section7Pricing() {
 
                 {/* CTA */}
                 <button
+                  onClick={() => handleCta(plan.action)}
                   className={`w-full py-3 rounded-full font-heading font-semibold text-sm transition-all duration-300 ${
                     plan.highlighted
                       ? 'bg-[#B347FF] text-[#0B0C10] hover:scale-105 hover:shadow-[0_0_30px_rgba(179,71,255,0.4)]'
