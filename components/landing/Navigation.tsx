@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
+import { useRouter } from 'next/navigation';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Navigation() {
+  const router = useRouter();
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -23,7 +23,7 @@ export default function Navigation() {
     if (menuOpen) {
       document.body.style.overflow = 'hidden';
       gsap.to('.menu-overlay', { opacity: 1, pointerEvents: 'all', duration: 0.5, ease: 'power3.out' });
-      gsap.fromTo('.menu-link', 
+      gsap.fromTo('.menu-link',
         { x: -60, opacity: 0 },
         { x: 0, opacity: 1, stagger: 0.05, duration: 0.6, ease: 'power3.out', delay: 0.15 }
       );
@@ -46,14 +46,14 @@ export default function Navigation() {
       <nav
         ref={navRef}
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
-          scrolled ? 'bg-[#0B0C10]/80 backdrop-blur-md' : 'bg-transparent'
+          scrolled ? 'bg-[#0B0C10]/80 backdrop-blur-md border-b border-white/5' : 'bg-transparent'
         }`}
       >
         <div className="flex items-center justify-between px-6 md:px-12 py-5 max-w-[1920px] mx-auto">
           {/* Logo */}
-          <a href="#" className="font-heading text-xl font-semibold tracking-tight text-[#F4F6FF]">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="font-heading text-xl font-semibold tracking-tight text-[#F4F6FF]">
             Ghost<span className="text-[#B347FF]">Pay</span>
-          </a>
+          </button>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-10">
@@ -66,8 +66,23 @@ export default function Navigation() {
             <button onClick={() => scrollToSection('pricing')} className="text-sm text-[#A7B0C8] hover:text-[#F4F6FF] transition-colors duration-300">
               Pricing
             </button>
-            <button onClick={() => scrollToSection('footer')} className="text-sm text-[#A7B0C8] hover:text-[#F4F6FF] transition-colors duration-300">
+            <a
+              href="https://github.com/Aaditya1273/GhostPay"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-[#A7B0C8] hover:text-[#F4F6FF] transition-colors duration-300"
+            >
               Docs
+            </a>
+          </div>
+
+          {/* Desktop CTA */}
+          <div className="hidden md:flex items-center gap-4">
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-5 py-2.5 rounded-full bg-[#B347FF] text-[#0B0C10] font-heading font-semibold text-sm hover:scale-105 hover:shadow-[0_0_24px_rgba(179,71,255,0.5)] transition-all duration-300"
+            >
+              Launch App
             </button>
           </div>
 
@@ -88,19 +103,25 @@ export default function Navigation() {
       <div className="menu-overlay fixed inset-0 z-40 bg-[#0B0C10] opacity-0 pointer-events-none md:hidden">
         <div className="flex flex-col items-start justify-center h-full px-10 gap-8">
           {[
-            { label: 'Product', id: 'features' },
-            { label: 'Security', id: 'vault' },
-            { label: 'Pricing', id: 'pricing' },
-            { label: 'Docs', id: 'footer' },
+            { label: 'Product', action: () => scrollToSection('features') },
+            { label: 'Security', action: () => scrollToSection('vault') },
+            { label: 'Pricing', action: () => scrollToSection('pricing') },
+            { label: 'Docs', action: () => { setMenuOpen(false); window.open('https://github.com/Aaditya1273/GhostPay', '_blank'); } },
           ].map((item) => (
             <button
-              key={item.id}
-              onClick={() => scrollToSection(item.id)}
+              key={item.label}
+              onClick={item.action}
               className="menu-link font-heading text-4xl font-medium text-[#F4F6FF] hover:text-[#B347FF] transition-colors duration-300"
             >
               {item.label}
             </button>
           ))}
+          <button
+            onClick={() => { setMenuOpen(false); router.push('/dashboard'); }}
+            className="menu-link mt-4 px-8 py-4 rounded-full bg-[#B347FF] text-[#0B0C10] font-heading font-bold text-2xl hover:scale-105 transition-all duration-300"
+          >
+            Launch App
+          </button>
         </div>
       </div>
     </>
