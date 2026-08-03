@@ -2,7 +2,7 @@
 
 <img src="public/images/ghost-mascot.png" alt="GhostPay Ghost Mascot" width="120" />
 
-# GhostPay — The Invisible Agent Bank
+# GhostPay — The Invisible Agent Bank...
 
 **Every user gets an autonomous AI agent with its own Sui wallet.**  
 Private by default. Gasless for users. Compliant by design.
